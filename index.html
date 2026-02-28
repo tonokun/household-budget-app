@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>家計管理ダッシュボード</title>
+    <meta name="description" content="家計シミュレーションデータを元にした視覚的な家計管理ダッシュボードアプリ" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0a0a1a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+</head>
+
+<body>
+    <!-- Header (Desktop) -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">💰</span>
+                <h1>家計管理ダッシュボード</h1>
+            </div>
+            <nav class="nav-tabs desktop-nav" id="navTabs">
+                <button class="nav-tab active" data-section="overview">📊 概要</button>
+                <button class="nav-tab" data-section="input">📝 入力</button>
+                <button class="nav-tab" data-section="comparison">🔄 比較</button>
+                <button class="nav-tab" data-section="dual-burden">🏠 二重負担</button>
+                <button class="nav-tab" data-section="forecast">📈 3年予測</button>
+                <button class="nav-tab" data-section="allocation">💎 資金配分</button>
+                <button class="nav-tab" data-section="action-plan">✅ アクション</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobileNav">
+        <button class="mobile-nav-btn active" data-section="overview">
+            <span class="mobile-nav-icon">📊</span>
+            <span class="mobile-nav-label">概要</span>
+        </button>
+        <button class="mobile-nav-btn" data-section="input">
+            <span class="mobile-nav-icon">📝</span>
+            <span class="mobile-nav-label">入力</span>
+        </button>
+        <button class="mobile-nav-btn" data-section="comparison">
+            <span class="mobile-nav-icon">🔄</span>
+            <span class="mobile-nav-label">比較</span>
+        </button>
+        <button class="mobile-nav-btn" data-section="forecast">
+            <span class="mobile-nav-icon">📈</span>
+            <span class="mobile-nav-label">予測</span>
+        </button>
+        <button class="mobile-nav-btn" data-section="more">
+            <span class="mobile-nav-icon">⋯</span>
+            <span class="mobile-nav-label">その他</span>
+        </button>
+    </nav>
+
+    <!-- Mobile More Menu Overlay -->
+    <div class="mobile-more-menu" id="mobileMoreMenu">
+        <div class="more-menu-backdrop" id="moreMenuBackdrop"></div>
+        <div class="more-menu-panel">
+            <button class="more-menu-item" data-section="dual-burden">🏠 二重負担シミュレーション</button>
+            <button class="more-menu-item" data-section="allocation">💎 余剰資金の振り分け</button>
+            <button class="more-menu-item" data-section="action-plan">✅ アクションプラン</button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <!-- Section 1: Overview -->
+        <section class="dashboard-section active" id="section-overview">
+            <h2 class="section-title">月次収支サマリー</h2>
+
+            <div class="summary-cards">
+                <div class="card card-income" id="card-income">
+                    <div class="card-icon">📥</div>
+                    <div class="card-label">月間収入</div>
+                    <div class="card-value" id="monthly-income">-</div>
+                </div>
+                <div class="card card-expense" id="card-expense">
+                    <div class="card-icon">📤</div>
+                    <div class="card-label">月間支出</div>
+                    <div class="card-value" id="monthly-expense">-</div>
+                </div>
+                <div class="card card-balance" id="card-balance">
+                    <div class="card-icon">📉</div>
+                    <div class="card-label">月次収支</div>
+                    <div class="card-value" id="monthly-balance">-</div>
+                    <div class="card-sub" id="balance-note"></div>
+                </div>
+                <div class="card card-annual" id="card-annual">
+                    <div class="card-icon">🎯</div>
+                    <div class="card-label">年間余剰</div>
+                    <div class="card-value" id="annual-surplus">-</div>
+                    <div class="card-sub">ボーナス含む</div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">支出内訳</h3>
+                    <div class="chart-container chart-doughnut">
+                        <canvas id="expenseDonut"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">年間収支バランス</h3>
+                    <div class="chart-container chart-bar">
+                        <canvas id="annualBar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card rent-ratio-card">
+                <h3 class="chart-title">家賃比率チェック</h3>
+                <div class="gauge-container">
+                    <div class="gauge-bar">
+                        <div class="gauge-fill" id="rentGaugeFill"></div>
+                        <div class="gauge-marker" id="rentGaugeMarker"></div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>0%</span>
+                        <span class="gauge-safe">安全圏 30%</span>
+                        <span>50%</span>
+                    </div>
+                    <div class="gauge-value" id="rentRatioValue">-</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Input -->
+        <section class="dashboard-section" id="section-input">
+            <h2 class="section-title">📝 月次収支の入力</h2>
+            <p class="section-desc">毎月の収入と支出を記録して、シミュレーションと比較しましょう</p>
+
+            <!-- Year-Month Selector -->
+            <div class="input-header">
+                <div class="ym-selector">
+                    <label for="yearMonthSelector" class="ym-label">対象月</label>
+                    <input type="month" id="yearMonthSelector" class="ym-input" />
+                </div>
+                <div class="input-actions-top">
+                    <button class="btn btn-sm btn-outline" id="exportBtn">📤 エクスポート</button>
+                    <button class="btn btn-sm btn-outline" id="importBtn">📥 インポート</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" />
+                </div>
+            </div>
+
+            <!-- Live Totals -->
+            <div class="live-totals">
+                <div class="live-total-item">
+                    <span class="live-total-label">収入合計</span>
+                    <span class="live-total-value positive" id="liveIncomeTotal">¥0</span>
+                </div>
+                <div class="live-total-item">
+                    <span class="live-total-label">支出合計</span>
+                    <span class="live-total-value negative" id="liveExpenseTotal">¥0</span>
+                </div>
+                <div class="live-total-item">
+                    <span class="live-total-label">収支</span>
+                    <span class="live-total-value" id="liveBalance">¥0</span>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="input-form-grid">
+                <!-- Income -->
+                <div class="input-group">
+                    <h3 class="input-group-title">
+                        <span class="input-group-icon">📥</span>
+                        収入
+                    </h3>
+                    <div id="incomeFields"></div>
+                </div>
+
+                <!-- Expense -->
+                <div class="input-group">
+                    <h3 class="input-group-title">
+                        <span class="input-group-icon">📤</span>
+                        支出
+                    </h3>
+                    <div id="expenseFields"></div>
+                </div>
+            </div>
+
+            <!-- Memo -->
+            <div class="input-group memo-group">
+                <label class="input-label" for="recordMemo">メモ</label>
+                <textarea id="recordMemo" class="input-textarea" rows="2" placeholder="この月の備考があれば入力..."></textarea>
+            </div>
+
+            <!-- Save Button -->
+            <button class="btn btn-primary btn-save" id="saveRecordBtn">
+                💾 保存する
+            </button>
+
+            <!-- History -->
+            <div class="history-section">
+                <h3 class="input-group-title">
+                    <span class="input-group-icon">📋</span>
+                    入力履歴
+                </h3>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </section>
+
+        <!-- Section: Comparison -->
+        <section class="dashboard-section" id="section-comparison">
+            <h2 class="section-title">🔄 シミュレーション比較</h2>
+            <p class="section-desc">入力した実績データとシミュレーション値を比較</p>
+
+            <!-- No Data State -->
+            <div class="no-data-state" id="comparisonNoData" style="display:none;">
+                <div class="no-data-icon">📝</div>
+                <p class="no-data-text">まだ実績データがありません</p>
+                <p class="no-data-sub">「入力」タブからデータを入力してください</p>
+            </div>
+
+            <div id="comparisonContent">
+                <!-- Diff Stats -->
+                <div class="summary-cards comparison-stats">
+                    <div class="card card-income">
+                        <div class="card-icon">📊</div>
+                        <div class="card-label">対象月</div>
+                        <div class="card-value" id="statMonth">-</div>
+                    </div>
+                    <div class="card card-income">
+                        <div class="card-icon">📥</div>
+                        <div class="card-label">収入差 (実績-予算)</div>
+                        <div class="card-value" id="statIncomeDiff">-</div>
+                    </div>
+                    <div class="card card-expense">
+                        <div class="card-icon">📤</div>
+                        <div class="card-label">支出差 (実績-予算)</div>
+                        <div class="card-value" id="statExpenseDiff">-</div>
+                    </div>
+                </div>
+
+                <!-- Comparison Charts -->
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3 class="chart-title">収入・支出 比較（最新月）</h3>
+                        <div class="chart-container chart-bar">
+                            <canvas id="comparisonBarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">月別推移（実績 vs 予算）</h3>
+                        <div class="chart-container chart-line">
+                            <canvas id="monthlyTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <h3 class="chart-title">カテゴリ別比較（最新月）</h3>
+                    <div class="chart-container chart-stacked">
+                        <canvas id="categoryCompareChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Dual Burden -->
+        <section class="dashboard-section" id="section-dual-burden">
+            <h2 class="section-title">二重負担期間シミュレーション</h2>
+            <p class="section-desc">引越し後〜持ち家売却完了までの追加負担</p>
+
+            <div class="summary-cards">
+                <div class="card card-warn">
+                    <div class="card-icon">🏠</div>
+                    <div class="card-label">ローン返済/月</div>
+                    <div class="card-value" id="dual-loan">-</div>
+                </div>
+                <div class="card card-warn">
+                    <div class="card-icon">🏛️</div>
+                    <div class="card-label">固定資産税/月</div>
+                    <div class="card-value" id="dual-tax">-</div>
+                </div>
+                <div class="card card-warn">
+                    <div class="card-icon">💡</div>
+                    <div class="card-label">光熱費/月</div>
+                    <div class="card-value" id="dual-utility">-</div>
+                </div>
+                <div class="card card-danger">
+                    <div class="card-icon">⚠️</div>
+                    <div class="card-label">追加負担合計/月</div>
+                    <div class="card-value" id="dual-total">-</div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">売却期間別 追加負担総額</h3>
+                    <div class="chart-container chart-horizontal">
+                        <canvas id="dualBurdenBar"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">二重負担期間中の資金繰り</h3>
+                    <div class="funding-summary">
+                        <div class="funding-item">
+                            <span class="funding-label">年間余剰（売却後ベース）</span>
+                            <span class="funding-value positive" id="fund-surplus">-</span>
+                        </div>
+                        <div class="funding-item">
+                            <span class="funding-label">6ヶ月分の追加負担</span>
+                            <span class="funding-value negative" id="fund-burden">-</span>
+                        </div>
+                        <div class="funding-divider"></div>
+                        <div class="funding-item">
+                            <span class="funding-label">実質年間余剰</span>
+                            <span class="funding-value" id="fund-net">-</span>
+                        </div>
+                    </div>
+                    <div class="conclusion-box" id="conclusion-box">
+                        <p>持ち家は<strong>6ヶ月以内の売却</strong>を目標に。預貯金172万円で半年間の二重負担は耐えられるが、余裕は少ない。<strong>早期売却が最重要。</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: 3-Year Forecast -->
+        <section class="dashboard-section" id="section-forecast">
+            <h2 class="section-title">3年間キャッシュフロー予測</h2>
+            <p class="section-desc">持ち家売却後の収支シミュレーション（2026〜2028年）</p>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">年間収入 vs 支出</h3>
+                    <div class="chart-container chart-bar">
+                        <canvas id="forecastIncomeExpense"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">年間余剰推移</h3>
+                    <div class="chart-container chart-bar">
+                        <canvas id="forecastSurplus"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">累積資産推移</h3>
+                    <div class="chart-container chart-line">
+                        <canvas id="assetTrend"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">DC資産予測（年利5%想定）</h3>
+                    <div class="chart-container chart-line">
+                        <canvas id="dcAssetTrend"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-card full-width">
+                <h3 class="chart-title">3年間 支出内訳比較</h3>
+                <div class="chart-container chart-stacked">
+                    <canvas id="expenseBreakdown3yr"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Allocation -->
+        <section class="dashboard-section" id="section-allocation">
+            <h2 class="section-title">余剰資金の最適な振り分け</h2>
+            <p class="section-desc">年間余剰 ¥836,712 の活用プラン</p>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">配分割合</h3>
+                    <div class="chart-container chart-doughnut">
+                        <canvas id="allocationDonut"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">振り分け詳細</h3>
+                    <div class="allocation-cards" id="allocationCards"></div>
+                </div>
+            </div>
+
+            <div class="chart-card full-width notes-card">
+                <h3 class="chart-title">📝 補足・注意点</h3>
+                <ul class="notes-list" id="notesList"></ul>
+            </div>
+        </section>
+
+        <!-- Section 5: Action Plan -->
+        <section class="dashboard-section" id="section-action-plan">
+            <h2 class="section-title">アクションプラン</h2>
+
+            <div class="action-group">
+                <h3 class="action-group-title">
+                    <span class="action-badge short-term">短期</span>
+                    今すぐ〜3ヶ月
+                </h3>
+                <div class="action-list" id="shortTermActions"></div>
+            </div>
+
+            <div class="action-group">
+                <h3 class="action-group-title">
+                    <span class="action-badge mid-term">中期</span>
+                    3年後・高校卒業後
+                </h3>
+                <div class="action-list" id="midTermActions"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>家計管理ダッシュボード &copy; 2026 | データソース: 家計シミュレーション.xlsx</p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
