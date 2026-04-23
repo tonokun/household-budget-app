@@ -23,6 +23,7 @@ import {
 } from './charts.js';
 import { initInput, attachLiveUpdates } from './input.js';
 import { refreshComparison } from './comparison.js';
+import { initPayslip } from './payslip.js';
 
 // ===================================
 // Navigation
@@ -51,7 +52,7 @@ function initNavigation() {
         const activeMobileBtn = document.querySelector(`.mobile-nav-btn[data-section="${target}"]`);
         if (activeMobileBtn) activeMobileBtn.classList.add('active');
         // If it's a "more" submenu item, keep "more" highlighted
-        if (['dual-burden', 'allocation', 'action-plan'].includes(target)) {
+        if (['dual-burden', 'allocation', 'action-plan', 'payslip'].includes(target)) {
             const moreBtn = document.querySelector('.mobile-nav-btn[data-section="more"]');
             if (moreBtn) moreBtn.classList.add('active');
         }
@@ -289,6 +290,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Attach live total updates after form is built
     setTimeout(() => attachLiveUpdates(), 100);
+
+    // Initialize payslip analyzer
+    initPayslip();
 
     // Intersection observer for scroll animations
     const observer = new IntersectionObserver(

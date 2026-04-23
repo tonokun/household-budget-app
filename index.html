@@ -33,6 +33,7 @@
                 <button class="nav-tab" data-section="forecast">📈 3年予測</button>
                 <button class="nav-tab" data-section="allocation">💎 資金配分</button>
                 <button class="nav-tab" data-section="action-plan">✅ アクション</button>
+                <button class="nav-tab" data-section="payslip">📋 給与明細</button>
             </nav>
         </div>
     </header>
@@ -68,6 +69,7 @@
             <button class="more-menu-item" data-section="dual-burden">🏠 二重負担シミュレーション</button>
             <button class="more-menu-item" data-section="allocation">💎 余剰資金の振り分け</button>
             <button class="more-menu-item" data-section="action-plan">✅ アクションプラン</button>
+            <button class="more-menu-item" data-section="payslip">📋 給与明細アナライザー</button>
         </div>
     </div>
 
@@ -411,6 +413,98 @@
                     3年後・高校卒業後
                 </h3>
                 <div class="action-list" id="midTermActions"></div>
+            </div>
+        </section>
+
+        <!-- Section: Payslip Analyzer -->
+        <section class="dashboard-section" id="section-payslip">
+            <h2 class="section-title">📋 給与明細アナライザー</h2>
+            <p class="section-desc">毎月の給与明細を入力して、控除内訳と手取り推移を分析します</p>
+
+            <!-- Year-Month Selector -->
+            <div class="input-header">
+                <div class="ym-selector">
+                    <label for="payslipYearMonthSelector" class="ym-label">対象月</label>
+                    <input type="month" id="payslipYearMonthSelector" class="ym-input" />
+                </div>
+            </div>
+
+            <!-- Live Summary Cards -->
+            <div class="summary-cards">
+                <div class="card card-income">
+                    <div class="card-icon">💴</div>
+                    <div class="card-label">総支給額</div>
+                    <div class="card-value" id="payslipGross">¥0</div>
+                </div>
+                <div class="card card-expense">
+                    <div class="card-icon">📉</div>
+                    <div class="card-label">控除合計</div>
+                    <div class="card-value" id="payslipDeductions">¥0</div>
+                </div>
+                <div class="card card-balance">
+                    <div class="card-icon">💰</div>
+                    <div class="card-label">手取り額</div>
+                    <div class="card-value" id="payslipNet">¥0</div>
+                </div>
+                <div class="card card-annual">
+                    <div class="card-icon">📊</div>
+                    <div class="card-label">控除率</div>
+                    <div class="card-value" id="payslipDeductionRate">0.0%</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3 class="chart-title">支給内訳（手取り＋控除）</h3>
+                    <div class="chart-container chart-doughnut">
+                        <canvas id="payslipBreakdownChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3 class="chart-title">月別推移（総支給 vs 手取り）</h3>
+                    <div class="chart-container chart-line">
+                        <canvas id="payslipTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <div class="input-form-grid">
+                <div class="input-group">
+                    <h3 class="input-group-title">
+                        <span class="input-group-icon">💴</span>
+                        支給項目
+                    </h3>
+                    <div id="payslipEarningsFields"></div>
+                </div>
+                <div class="input-group">
+                    <h3 class="input-group-title">
+                        <span class="input-group-icon">📉</span>
+                        控除項目
+                    </h3>
+                    <div id="payslipDeductionFields"></div>
+                </div>
+            </div>
+
+            <!-- Memo -->
+            <div class="input-group memo-group">
+                <label class="input-label" for="payslipMemo">メモ</label>
+                <textarea id="payslipMemo" class="input-textarea" rows="2" placeholder="備考があれば入力..."></textarea>
+            </div>
+
+            <!-- Save Button -->
+            <button class="btn btn-primary btn-save" id="savePayslipBtn">
+                💾 保存する
+            </button>
+
+            <!-- History -->
+            <div class="history-section">
+                <h3 class="input-group-title">
+                    <span class="input-group-icon">📋</span>
+                    入力履歴
+                </h3>
+                <div id="payslipHistoryList" class="history-list"></div>
             </div>
         </section>
     </main>
