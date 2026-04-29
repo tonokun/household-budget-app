@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>鬼嫁発見！あなたの鬼嫁度パーセンテージ診断</title>
+    <meta name="description" content="本物の鬼嫁が監修した20の質問で、あなたの鬼嫁度を超詳しく分析。8カテゴリのレーダーチャートと5タイプ診断付き。" />
+    <meta name="theme-color" content="#1a0008" />
+    <meta property="og:title" content="鬼嫁発見！あなたの鬼嫁度診断" />
+    <meta property="og:description" content="あなたの鬼嫁度は何%？20の質問で超詳しく分析！" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="/src/oniyome/style.css" />
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+    <div class="bg-glow"></div>
+
+    <main class="oni-app" id="oniApp">
+        <!-- ===== INTRO SCREEN ===== -->
+        <section class="screen screen-intro active" id="screenIntro">
+            <div class="intro-content">
+                <div class="intro-mask">👹</div>
+                <h1 class="intro-title">
+                    <span class="title-jp">鬼嫁発見</span>
+                    <span class="title-sub">ONIYOME DETECTOR</span>
+                </h1>
+                <p class="intro-tagline">あなたの鬼嫁度は<br><span class="hl">何パーセント</span>？</p>
+
+                <div class="intro-features">
+                    <div class="feature">
+                        <span class="feature-icon">📋</span>
+                        <span class="feature-text">全20問</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">⏱️</span>
+                        <span class="feature-text">約3分</span>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🔬</span>
+                        <span class="feature-text">8カテゴリ詳細分析</span>
+                    </div>
+                </div>
+
+                <p class="intro-disclaimer">
+                    本物の鬼嫁傾向のある方々のアンケート結果から作成された<br>
+                    実証的（？）な診断テストです。
+                </p>
+
+                <button class="btn-start" id="btnStart">
+                    <span>診断を始める</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+
+                <p class="intro-note">※ご主人様には内緒で答えましょう</p>
+            </div>
+        </section>
+
+        <!-- ===== QUESTION SCREEN ===== -->
+        <section class="screen screen-question" id="screenQuestion">
+            <header class="q-header">
+                <div class="q-progress">
+                    <div class="q-progress-bar">
+                        <div class="q-progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="q-progress-text">
+                        <span id="qCurrent">1</span> / <span id="qTotal">20</span>
+                    </div>
+                </div>
+                <button class="q-back" id="btnBack" aria-label="前の質問へ戻る">←</button>
+            </header>
+
+            <div class="q-body">
+                <div class="q-category" id="qCategoryBadge"></div>
+                <h2 class="q-text" id="qText"></h2>
+                <div class="q-options" id="qOptions"></div>
+            </div>
+        </section>
+
+        <!-- ===== RESULT SCREEN ===== -->
+        <section class="screen screen-result" id="screenResult">
+            <div class="result-hero" id="resultHero">
+                <div class="result-emoji" id="resultEmoji">👹</div>
+                <div class="result-type-label" id="resultTypeTitle">正統派・伝統的オニヨメ</div>
+                <h2 class="result-type-name" id="resultTypeName">鬼嫁</h2>
+                <div class="result-percent-wrap">
+                    <div class="result-percent-label">あなたの鬼嫁度</div>
+                    <div class="result-percent" id="resultPercent">0<span>%</span></div>
+                </div>
+                <div class="result-catchphrase" id="resultCatchphrase"></div>
+            </div>
+
+            <div class="result-section">
+                <h3 class="result-section-title">📊 カテゴリ別 鬼嫁度</h3>
+                <div class="radar-wrap">
+                    <canvas id="radarChart" width="400" height="400"></canvas>
+                </div>
+                <div class="cat-bars" id="catBars"></div>
+            </div>
+
+            <div class="result-section">
+                <h3 class="result-section-title">🔬 詳細な性格分析</h3>
+                <div class="detail-card" id="detailCard"></div>
+            </div>
+
+            <div class="result-section">
+                <h3 class="result-section-title">💡 改善のためのアドバイス</h3>
+                <ul class="advice-list" id="adviceList"></ul>
+            </div>
+
+            <div class="result-section">
+                <h3 class="result-section-title">⚠️ 夫の生存リスク評価</h3>
+                <div class="survival-card" id="survivalCard"></div>
+            </div>
+
+            <div class="result-section share-section">
+                <h3 class="result-section-title">📣 結果をシェアしてバズらせる</h3>
+                <div class="share-buttons">
+                    <button class="share-btn share-x" id="shareX">
+                        <span class="share-icon">𝕏</span>
+                        <span>Xでシェア</span>
+                    </button>
+                    <button class="share-btn share-line" id="shareLine">
+                        <span class="share-icon">L</span>
+                        <span>LINEで送る</span>
+                    </button>
+                    <button class="share-btn share-copy" id="shareCopy">
+                        <span class="share-icon">🔗</span>
+                        <span>リンクコピー</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn-retry" id="btnRetry">もう一度診断する</button>
+            </div>
+
+            <p class="result-footer-note">※この診断は娯楽目的です。実際の夫婦関係は対話と尊重で築きましょう。</p>
+        </section>
+    </main>
+
+    <footer class="oni-footer">
+        <p>鬼嫁発見 &copy; 2026 / 全国の旦那様に捧ぐ</p>
+    </footer>
+
+    <script type="module" src="/src/oniyome/main.js"></script>
+</body>
+
+</html>
